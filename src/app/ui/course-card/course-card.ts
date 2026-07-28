@@ -1,8 +1,9 @@
 import { Component, input, output } from '@angular/core';
-import {Course} from '../../../../../model/course.model';
+import {Course} from '../../models/course.model';
+import { RouterLink } from '@angular/router';
 @Component({
   selector: 'tms-course-card',
-  imports: [],
+  imports: [RouterLink],
   standalone:true,
   templateUrl: './course-card.html',
   styleUrl: './course-card.scss',
