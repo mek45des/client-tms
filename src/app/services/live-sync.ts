@@ -1,0 +1,55 @@
+import { isPlatformBrowser } from '@angular/common';
+import { Injectable, PLATFORM_ID, inject, signal } from '@angular/core';
+import { Subject } from 'rxjs';
+import { EnrollmentStatusEvent } from '../models/EnrollmentStatusEvent.model';
+import { Observable } from 'rxjs';
+import {
+    HubConnection,
+    HubConnectionBuilder
+} from '@microsoft/signalr';
+@Injectable({
+    providedIn: 'root'
+})
+export class LiveSync {
+    private platformId = inject(PLATFORM_ID);
+    private connection: HubConnection | null = null;
+    private eventsSubject = new Subject<EnrollmentStatusEvent>();
+    // Expose events as an observable — the store will subscribe to this
+    events$: Observable<EnrollmentStatusEvent> =
+    this.eventsSubject.asObservable();
+    // Connection state signal for UI status feedback
+    connectionState = signal<'connected' | 'reconnecting' |
+        'disconnected'>('disconnected');
+    connect() {
+
+
+        if (this.connection) return;
+        // SignalR uses WebSocket which only exists in browsers, not on theNode.js server.
+        // If SSR is enabled (Extension 1), this method runs during serverrender — skip it.
+        if (!isPlatformBrowser(this.platformId)) return;
+        // Same hub URL and reconnect strategy you tested in M7 Session 3browser DevTools
+        this.connection = new HubConnectionBuilder()
+            .withUrl('/hubs/tms')
+            .withAutomaticReconnect([0, 2000, 10000, 30000])
+            .build();
+        // The event name matches the ITmsHubClient method you just addedon the backend.
+        // SignalR strongly-typed hubs send the method name as the eventname automatically.
+        this.connection.on(
+            'ReceiveEnrollmentStatusUpdated',
+            (id: number, status: 'Pending' | 'Approved' |
+                'Rejected') => {
+                this.eventsSubject.next({ id: id, status });
+            }
+        );
+        this.connection.onreconnecting(() =>
+            this.connectionState.set('reconnecting'));
+        this.connection.onreconnected(() =>
+            this.connectionState.set('connected'));
+        this.connection.onclose(() =>
+            this.connectionState.set('disconnected'));
+        this.connection
+            .start()
+            .then(() => this.connectionState.set('connected'))
+            .catch(err => console.error('SignalR connection error:', err));
+    }
+}
