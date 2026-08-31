@@ -35,4 +35,5 @@ stream: () => this.api.getAll(),
     this.selectedCourse.set(course);
     console.log('Enrollment requested for:', course.title);
   }
+  
 }

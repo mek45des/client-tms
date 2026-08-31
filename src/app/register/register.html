@@ -1,0 +1,158 @@
+<div class="register-container">
+
+    <div class="register-card">
+
+        <h1>Create Account</h1>
+
+        <p class="subtitle">
+            Register for the course Management System
+        </p>
+
+        <!-- Error -->
+        @if (errorMessage) {
+            <div class="error-message">
+                {{ errorMessage }}
+            </div>
+        }
+
+        <!-- Success -->
+        @if (successMessage) {
+            <div class="success-message">
+                {{ successMessage }}
+            </div>
+        }
+
+        <form (ngSubmit)="register()">
+            <!-- Email -->
+
+            <div class="form-group">
+
+                <label for="email">
+                    Email
+                </label>
+
+                <input
+                    id="email"
+                    type="email"
+                    name="email"
+                    [(ngModel)]="registerData.email"
+                    placeholder="Enter your email"
+                    required
+                />
+                </div>
+            <!-- Display Name -->
+            <div class="form-group">
+
+                <label for="FirstName">
+                   First Name
+                </label>
+
+                <input
+                    id="FirstName"
+                    type="text"
+                    name="FirstName"
+                    [(ngModel)]="registerData.FirstName"
+                    placeholder="Enter your First name"
+                    required
+                />
+
+            </div>
+            <!--enter last name-->
+            <div class="form-group">
+
+                <label for="LastName">
+                   Last Name
+                </label>
+
+                <input
+                    id="LastName"
+                    type="text"
+                    name="LastName"
+                    [(ngModel)]="registerData.LastName"
+                    placeholder="Enter your Last name"
+                    required
+                />
+
+            </div>
+
+            <!-- Password -->
+            <div class="form-group">
+
+                <label for="password">
+                    Password
+                </label>
+
+                <input
+                    id="password"
+                    type="password"
+                    name="password"
+                    [(ngModel)]="registerData.password"
+                    placeholder="Enter your password"
+                    required
+                />
+
+            </div>
+
+            <!-- Confirm Password -->
+            <div class="form-group">
+
+                <label for="confirmPassword">
+                    Confirm Password
+                </label>
+
+                <input
+                    id="confirmPassword"
+                    type="password"
+                    name="confirmPassword"
+                    [(ngModel)]="confirmPassword"
+                    placeholder="Confirm your password"
+                    required
+                />
+
+            </div>
+
+            <!-- Role -->
+            <div class="form-group">
+
+                <label for="role">
+                    Role
+                </label>
+
+                <select
+                    id="role"
+                    name="role"
+                    [(ngModel)]="registerData.role"
+                >
+                    <option value="Student">Student</option>
+                    <option value="Instructor">Instructor</option>
+                </select>
+
+            </div>
+
+            <!-- Register Button -->
+            <button
+                type="submit"
+                [disabled]="isLoading"
+            >
+                {{ isLoading ? 'Creating Account...' : 'Register' }}
+            </button>
+
+        </form>
+
+        <div class="login-link">
+
+            <p>
+                Already have an account?
+                <button
+                    type="button"
+                    (click)="goToLogin()"
+                >
+                    Login
+                </button>
+            </p>
+
+        </div>
+
+    </div>
+
+</div>
